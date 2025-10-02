@@ -1,50 +1,58 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!-- 
+Sync Impact Report:
+- Version change: Initial → 1.0.0
+- List of modified principles: All placeholder principles replaced with Debezium CDC PoC specific principles
+- Added sections: Technology Stack Requirements, Development Workflow
+- Removed sections: None
+- Templates requiring updates: ✅ constitution.md updated
+- Follow-up TODOs: None - all placeholders resolved
+-->
+
+# Debezium CDC PoC Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Container-First Architecture
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Every component MUST run in Docker containers with docker-compose orchestration. All services MUST be containerized for reproducible deployments. Configuration MUST be externalized via environment variables. No local installation dependencies beyond Docker and docker-compose.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. CDC-First Data Pipeline (NON-NEGOTIABLE)
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+All data movement MUST use Change Data Capture via Debezium. Direct database polling or batch exports are prohibited. Real-time streaming is mandatory. All database changes MUST be captured as events and published to Kafka topics.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Event-Driven Processing
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Data transformation MUST be event-driven through Kafka consumers. No batch processing systems like Spark. Consumers MUST process one record at a time. Parallelism achieved through topic partitioning and consumer groups.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Open Table Format Storage
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Parquet files MUST use open table formats (Apache Iceberg or Delta Lake). Raw parquet without table format is prohibited. Schema evolution MUST be supported. Time-travel queries MUST be possible.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Observability and Monitoring
+
+All components MUST emit structured logs. Kafka lag monitoring is mandatory. Database replication lag MUST be tracked. All errors MUST be logged with correlation IDs for tracing across the pipeline.
+
+## Technology Stack Requirements
+
+**Database**: MS SQL Server with CDC enabled  
+**Message Broker**: Apache Kafka with Schema Registry  
+**CDC Tool**: Debezium SQL Server Connector  
+**Storage Format**: Apache Parquet with Apache Iceberg table format  
+**Container Runtime**: Docker and docker-compose  
+**Programming Language**: Python 3.11+ for custom applications  
+
+No Spark, no batch processing frameworks, no proprietary formats.
+
+## Development Workflow
+
+**Setup**: All services MUST start with single `docker-compose up` command  
+**Testing**: Integration tests MUST verify end-to-end data flow  
+**Data Seeding**: Automated SQL scripts for test data generation  
+**Schema Management**: Schema Registry for Kafka message schemas  
+**Error Handling**: Dead letter topics for failed message processing  
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all technical decisions. Any deviation requires explicit justification and amendment. All components MUST verify compliance with these principles. Complexity MUST be minimized - prefer simple, composable solutions over monolithic frameworks.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2025-10-02 | **Last Amended**: 2025-10-02

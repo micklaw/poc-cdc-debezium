@@ -45,9 +45,43 @@
 **Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
 ## Constitution Check
+
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+### Container-First Architecture
+
+- [ ] All components designed to run in Docker containers
+- [ ] docker-compose orchestration planned
+- [ ] Configuration externalized via environment variables
+- [ ] No local installation dependencies beyond Docker
+
+### CDC-First Data Pipeline
+
+- [ ] All data movement uses Change Data Capture
+- [ ] No direct database polling or batch exports
+- [ ] Real-time streaming implemented
+- [ ] Database changes captured as events and published to Kafka
+
+### Event-Driven Processing
+
+- [ ] Data transformation through Kafka consumers
+- [ ] No batch processing systems (e.g., Spark)
+- [ ] Processing one record at a time
+- [ ] Parallelism through topic partitioning and consumer groups
+
+### Open Table Format Storage
+
+- [ ] Parquet files use open table formats (Apache Iceberg or Delta Lake)
+- [ ] Schema evolution supported
+- [ ] Time-travel queries possible
+- [ ] No raw parquet without table format
+
+### Observability and Monitoring
+
+- [ ] All components emit structured logs
+- [ ] Kafka lag monitoring implemented
+- [ ] Database replication lag tracked
+- [ ] Error logging with correlation IDs for tracing
 
 ## Project Structure
 
